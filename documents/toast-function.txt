@@ -1,0 +1,106 @@
+You're looking for the nitty-gritty on toast notifications! Let's complete the picture by examining how toasts are used within the `useMakeWebhook` hook, which handles saving and retrying failed submissions.
+
+The file [`hooks/n8n-webhook.tsx`](hooks/n8n-webhook.tsx) also uses the `toast` function (obtained from `useToast` on line 27) to provide feedback to the user about the status of their messages, especially when things don't go smoothly on the first try.
+
+**Toast Usage Scenarios within `hooks/n8n-webhook.tsx`:**
+
+1.  **Inside the `saveFailedSubmission` function:**
+    This function is called from [`components/contact-form.tsx`](components/contact-form.tsx) when the initial attempt to send the message via `/api/contact` fails.
+
+    *   **If the message is successfully saved to `localStorage` for a later retry:**
+        *   **Code:** ([`hooks/n8n-webhook.tsx:62-65`](hooks/n8n-webhook.tsx:62))
+            ```typescript
+            toast({
+              title: "Message saved for later",
+              description: "Your message has been saved locally and will be sent when possible.",
+            });
+            ```
+        *   **Purpose:** This reassures the user that their message isn't lost. It informs them that the submission failed to send immediately but has been stored locally and the system will try to send it again later.
+
+    *   **If there's an error trying to save the message to `localStorage`:**
+        *   **Code:** ([`hooks/n8n-webhook.tsx:69-73`](hooks/n8n-webhook.tsx:69))
+            ```typescript
+            toast({
+              title: "Save Error",
+              description: "Could not save your message locally. Please try again.",
+              variant: "destructive",
+            });
+            ```
+        *   **Purpose:** This is a more critical error. It tells the user that not only did the initial send fail, but the attempt to save it for a retry also failed. The user might need to try submitting the form entirely again.
+
+2.  **Inside the `retryFailedSubmissions` function:**
+    This function is responsible for attempting to send any messages that were previously saved to `localStorage`. It can be triggered manually or potentially automatically (though the current code doesn't show an automatic trigger).
+
+    *   **If some or all pending messages are successfully sent during a retry attempt:**
+        *   **Code:** ([`hooks/n8n-webhook.tsx:166-169`](hooks/n8n-webhook.tsx:166))
+            ```typescript
+            toast({
+              title: "Pending messages sent",
+              description: `Successfully sent ${successCount} pending message(s).`,
+            });
+            ```
+        *   **Purpose:** Positive feedback that the retry mechanism worked for at least some messages.
+
+    *   **If a retry attempt is made, no messages are sent successfully, but some messages still remain for future retries (haven't hit max retries):**
+        *   **Code:** ([`hooks/n8n-webhook.tsx:179-183`](hooks/n8n-webhook.tsx:179))
+            ```typescript
+            toast({
+                title: "Retry Incomplete",
+                description: "Could not send all pending messages. Some may require further retries.",
+                variant: "destructive",
+            });
+            ```
+        *   **Purpose:** Informs the user that the retry wasn't fully successful and there are still messages queued.
+
+    *   **If a retry attempt is made, no messages are sent successfully, and some messages have reached their maximum retry count and are discarded:**
+        *   **Code:** ([`hooks/n8n-webhook.tsx:185-189`](hooks/n8n-webhook.tsx:185))
+            ```typescript
+             toast({
+                title: "Retry Limit Reached",
+                description: `${permanentlyFailedCount} message(s) could not be sent after multiple retries and have been discarded.`,
+                variant: "destructive",
+            });
+            ```
+        *   **Purpose:** Informs the user that some messages could not be delivered even after multiple attempts and have now been given up on.
+
+    *   **If a retry attempt is made, no messages are sent successfully, and it wasn't due to messages being discarded (e.g., a general network issue during the retry process):**
+        *   **Code:** ([`hooks/n8n-webhook.tsx:191-195`](hooks/n8n-webhook.tsx:191))
+            ```typescript
+             toast({
+                title: "Retry Failed",
+                description: "Could not send pending messages at this time. Please check your connection.",
+                variant: "destructive",
+            });
+            ```
+        *   **Purpose:** A general error message for the retry process.
+
+    *   **If a retry attempt has mixed results: some messages are sent successfully, but others reach their max retry count and are discarded:**
+        *   **Code:** ([`hooks/n8n-webhook.tsx:198-202`](hooks/n8n-webhook.tsx:198))
+            ```typescript
+            toast({
+                title: "Some Messages Failed Permanently",
+                description: `${permanentlyFailedCount} message(s) could not be sent after multiple retries and have been discarded. Others were successful.`,
+                variant: "destructive",
+            });
+            ```
+        *   **Purpose:** Provides a comprehensive status when the retry attempt had both successes and permanent failures.
+
+**Summary of Toast Usage in the Contact Form Workflow:**
+
+1.  **Initial Submission ([`components/contact-form.tsx`](components/contact-form.tsx)):**
+    *   **Success:** "Message Received!" + actual webhook response.
+    *   **Bot Detected (Bypassed):** "Message sent!" (generic).
+    *   **General Error:** "Something went wrong." + specific error.
+
+2.  **Saving Failed Submission ([`hooks/n8n-webhook.tsx`](hooks/n8n-webhook.tsx) called by contact form):**
+    *   **Successfully Saved Locally:** "Message saved for later."
+    *   **Error Saving Locally:** "Save Error."
+
+3.  **Retrying Failed Submissions ([`hooks/n8n-webhook.tsx`](hooks/n8n-webhook.tsx)):**
+    *   **Pending Sent:** "Pending messages sent."
+    *   **Retry Incomplete:** "Retry Incomplete."
+    *   **Retry Limit Reached:** "Retry Limit Reached."
+    *   **Retry Failed (General):** "Retry Failed."
+    *   **Some Failed Permanently (Mixed):** "Some Messages Failed Permanently."
+
+This system of notifications aims to keep the user informed about the status of their message, especially when network issues or other errors occur, and when the retry mechanism is involved.
