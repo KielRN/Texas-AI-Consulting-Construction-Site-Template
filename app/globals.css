@@ -3,47 +3,54 @@
 @tailwind utilities;
 
 :root {
-  --background: 220 10% 95%; /* #F1F2F4 */
-  --foreground: 255 10% 9%; /* #16151A */
+  --background: 140 10% 98%;
+  /* #F1F4F2 - Light Green Gray */
+  --foreground: 140 10% 9%;
+  /* #141615 - Dark Green Gray */
   --card: 0 0% 100%;
-  --card-foreground: 255 10% 9%;
+  --card-foreground: 140 10% 9%;
   --popover: 0 0% 100%;
-  --popover-foreground: 255 10% 9%;
-  --primary: 358 89% 29%; /* #8D080D */
+  --popover-foreground: 140 10% 9%;
+  --primary: 358 89% 29%;
+  /* #8D080D - Red (Unchanged) */
   --primary-foreground: 0 0% 98%;
-  --secondary: 239 62% 38%; /* #24269B */
+  --secondary: 142 76% 36%;
+  /* #16A34A - Green (Replaces Blue) */
   --secondary-foreground: 0 0% 98%;
-  --muted: 220 10% 90%;
-  --muted-foreground: 220 10% 40%;
-  --accent: 40 90% 51%; /* #F2A814 */
-  --accent-foreground: 255 10% 9%;
+  --muted: 140 10% 90%;
+  --muted-foreground: 140 10% 40%;
+  --accent: 40 90% 51%;
+  /* #F2A814 - Gold */
+  --accent-foreground: 140 10% 9%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
-  --border: 220 10% 85%;
-  --input: 220 10% 85%;
+  --border: 140 10% 85%;
+  --input: 140 10% 85%;
   --ring: 358 89% 29%;
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: 255 10% 9%; /* #16151A */
-  --foreground: 220 10% 95%; /* #F1F2F4 */
-  --card: 255 10% 12%;
-  --card-foreground: 220 10% 95%;
-  --popover: 255 10% 12%;
-  --popover-foreground: 220 10% 95%;
+  --background: 140 10% 9%;
+  /* #141615 - Dark Green Gray */
+  --foreground: 140 10% 98%;
+  /* #F1F4F2 - Light Green Gray */
+  --card: 140 10% 12%;
+  --card-foreground: 140 10% 98%;
+  --popover: 140 10% 12%;
+  --popover-foreground: 140 10% 98%;
   --primary: 358 89% 29%;
   --primary-foreground: 0 0% 98%;
-  --secondary: 239 62% 38%;
+  --secondary: 142 76% 36%;
   --secondary-foreground: 0 0% 98%;
-  --muted: 255 10% 15%;
-  --muted-foreground: 220 10% 60%;
+  --muted: 140 10% 15%;
+  --muted-foreground: 140 10% 60%;
   --accent: 40 90% 51%;
-  --accent-foreground: 255 10% 9%;
+  --accent-foreground: 140 10% 9%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
-  --border: 255 10% 15%;
-  --input: 255 10% 15%;
+  --border: 140 10% 15%;
+  --input: 140 10% 15%;
   --ring: 358 89% 29%;
 }
 
@@ -51,6 +58,7 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
